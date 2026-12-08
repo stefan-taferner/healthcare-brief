@@ -117,6 +117,7 @@
       font-weight: 500;
     }
     .site-header nav a:hover { color: var(--text); }
+    .nav-break { display: none; }
 
     .hero { padding: 4.5rem 0 0; }
     .eyebrow {
@@ -285,7 +286,7 @@
     }
     .chart-crop {
       width: min(100%, 680px);
-      aspect-ratio: 640 / 460;
+      aspect-ratio: 670 / 468;
       border-radius: var(--radius);
       margin: 0.4rem auto 0;
     }
@@ -298,12 +299,12 @@
     .phone-crop img {
       width: calc(100% * 1280 / 355);
       left: calc(100% * -175 / 355);
-      top: calc(100% * -25 / 355);
+      top: calc(100% * -25 / 670);
     }
     .chart-crop img {
-      width: calc(100% * 1280 / 640);
-      left: calc(100% * -70 / 640);
-      top: calc(100% * -210 / 640);
+      width: calc(100% * 1280 / 670);
+      left: calc(100% * -55 / 670);
+      top: calc(100% * -200 / 468);
     }
     .evidence-shot { margin: 1.6rem auto 0; width: min(100%, 680px); }
 
@@ -531,14 +532,14 @@
       .stats li:nth-child(n+3) { border-top: 1px solid var(--line); }
       .toc { grid-template-columns: 1fr; }
     }
-    @media (max-width: 720px) {
-      html { scroll-padding-top: 7.25rem; }
+    .site-header li { flex-shrink: 0; }
+    .site-header nav a { white-space: nowrap; }
+    @media (max-width: 460px) {
+      html { scroll-padding-top: 9rem; }
       .site-header .wrap { align-items: flex-start; }
-      .site-header ul {
-        display: grid;
-        grid-template-columns: repeat(3, max-content);
-        gap: 0.2rem 0.95rem;
-      }
+      .site-header nav { width: 100%; }
+      .site-header ul { flex-wrap: wrap; gap: 0.3rem 1rem; width: 100%; }
+      .nav-break { display: block; flex-basis: 100%; height: 0; }
     }
     @media (max-width: 560px) {
       .wrap { padding-left: 1.15rem; padding-right: 1.15rem; }
@@ -563,6 +564,7 @@
           <li><a href="#demo">Demo</a></li>
           <li><a href="#how">How it works</a></li>
           <li><a href="#evidence">Evidence</a></li>
+          <li class="nav-break" aria-hidden="true"></li>
           <li><a href="#build">Build your own</a></li>
           <li><a href="#takeaways">Takeaways</a></li>
         </ul>
