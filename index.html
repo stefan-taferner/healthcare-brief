@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Daily healthcare diligence brief · Stefan Taferner</title>
+  <meta name="description" content="Playbook-based automation that emails a daily healthcare briefing on a fixed schedule, with the laptop closed, and answers a Reply All with a one-pager PDF.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0B1A2D">
+  <meta name="color-scheme" content="dark">
+  <meta property="og:title" content="Daily healthcare diligence brief">
+  <meta property="og:description" content="Playbook-based automation that emails a daily healthcare briefing on a fixed schedule, with the laptop closed, and answers a Reply All with a one-pager PDF.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://stefan-taferner.github.io/healthcare-brief/">
+  <meta property="og:image" content="https://stefan-taferner.github.io/healthcare-brief/assets/poster.png">
+  <meta property="og:image:width" content="1920">
+  <meta property="og:image:height" content="1080">
+  <meta property="og:image:alt" content="Title card for the daily healthcare diligence brief">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Daily healthcare diligence brief">
+  <meta name="twitter:description" content="Playbook-based automation that emails a daily healthcare briefing on a fixed schedule, with the laptop closed, and answers a Reply All with a one-pager PDF.">
+  <meta name="twitter:image" content="https://stefan-taferner.github.io/healthcare-brief/assets/poster.png">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230B1A2D'/%3E%3Crect x='6' y='8' width='20' height='3' rx='1.5' fill='%234BA3E3'/%3E%3Crect x='6' y='14.5' width='14' height='2' rx='1' fill='%23AABACC'/%3E%3Crect x='6' y='19.5' width='17' height='2' rx='1' fill='%23AABACC'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0B1A2D;
+      --surface: #12263C;
+      --code: #081422;
+      --line: rgba(170, 186, 204, 0.18);
+      --text: #ffffff;
+      --muted: #AABACC;
+      --accent: #4BA3E3;
+      --accent-soft: rgba(75, 163, 227, 0.14);
+      --radius: 16px;
+      --max: 1040px;
+      --header: 4.25rem;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 5.25rem; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      * { transition: none !important; }
+    }
+
+    body {
+      margin: 0;
+      font: 17px/1.65 Inter, system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse 90% 42% at 50% -12%, rgba(75, 163, 227, 0.16), transparent 58%),
+        var(--bg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::selection { background: rgba(75, 163, 227, 0.35); color: #fff; }
+    img, video { max-width: 100%; display: block; }
+    a { color: var(--accent); text-underline-offset: 3px; }
+    a:hover { color: var(--text); }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+
+    .wrap { max-width: var(--max); margin: 0 auto; padding: 0 1.5rem; }
+    .skip {
+      position: absolute;
+      left: 1rem;
+      top: -4rem;
+      background: var(--accent);
+      color: var(--bg);
+      font-weight: 700;
+      padding: 0.55rem 0.9rem;
+      border-radius: 999px;
+      z-index: 40;
+    }
+    .skip:focus { top: 0.7rem; }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 26, 45, 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+    }
+    .site-header .wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem 1.5rem;
+      min-height: var(--header);
+      padding-top: 0.7rem;
+      padding-bottom: 0.7rem;
+      flex-wrap: wrap;
+    }
+    .brand {
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .brand:hover { color: var(--text); }
+    .site-header ul {
+      list-style: none;
+      display: flex;
+      gap: 1.15rem;
+      margin: 0;
+      padding: 0;
+      flex-wrap: wrap;
+    }
+    .site-header a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+    .site-header nav a:hover { color: var(--text); }
+    .nav-break { display: none; }
+
+    .hero { padding: 4.5rem 0 0; }
+    .eyebrow {
+      margin: 0 0 1.1rem;
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 1.02rem;
+    }
+    .eyebrow .bar {
+      display: block;
+      width: 2.25rem;
+      height: 3px;
+      border-radius: 999px;
+      background: var(--accent);
+      margin-bottom: 0.9rem;
+    }
+    h1 {
+      margin: 0;
+      max-width: 11em;
+      font-size: clamp(2.35rem, 6.4vw, 4.15rem);
+      line-height: 1.04;
+      letter-spacing: -0.038em;
+      font-weight: 800;
+    }
+    .lead {
+      margin: 1.35rem 0 0;
+      max-width: 38rem;
+      color: var(--muted);
+      font-size: 1.16rem;
+      line-height: 1.55;
+    }
+    .byline {
+      margin: 1.6rem 0 0;
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    section { padding-top: 4.75rem; }
+    main section + section {
+      margin-top: 4.75rem;
+      border-top: 1px solid var(--line);
+    }
+    #demo { padding-top: 2.4rem; margin-top: 2.6rem; }
+    h2 {
+      margin: 0;
+      font-size: clamp(1.7rem, 3vw, 2.2rem);
+      line-height: 1.15;
+      letter-spacing: -0.028em;
+      font-weight: 700;
+    }
+    .dek { margin: 0.85rem 0 0; max-width: 40rem; color: var(--muted); }
+    .dek strong, .prose strong, .callout strong { color: var(--text); font-weight: 600; }
+
+    .frame {
+      margin-top: 1.6rem;
+      background: #000;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    video {
+      width: 100%;
+      height: auto;
+      background: #000;
+    }
+    .buttons { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.15rem; }
+    .button {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0.55rem 1.15rem;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+      background: var(--surface);
+    }
+    .button:hover { border-color: var(--accent); color: var(--accent); }
+
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-top: 1.7rem;
+    }
+    .flow article, .pillar, .panel, .effort li {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+    }
+    .flow article { padding: 1.25rem 1.25rem 1.35rem; }
+    .num {
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.8rem;
+      letter-spacing: 0.12em;
+    }
+    .flow h3, .block h3, .panel h3 {
+      margin: 0.4rem 0 0.45rem;
+      font-size: 1.18rem;
+      letter-spacing: -0.02em;
+      line-height: 1.3;
+    }
+    .flow p, .panel p { margin: 0; color: var(--muted); }
+    .block { margin-top: 2.4rem; }
+    .block h3 { margin-top: 0; font-size: 1.25rem; }
+
+    .pillars, .facts, .effort, .toc {
+      list-style: none;
+      margin: 1rem 0 0;
+      padding: 0;
+    }
+    .pillars {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.8rem;
+    }
+    .pillar {
+      display: flex;
+      gap: 0.85rem;
+      padding: 0.95rem 1rem;
+      margin: 0;
+      color: var(--muted);
+    }
+    .pillar b {
+      flex: none;
+      width: 1.7rem;
+      height: 1.7rem;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      background: var(--accent);
+      color: var(--bg);
+      font-size: 0.82rem;
+    }
+    .pillar strong { color: var(--text); font-weight: 600; }
+    .note { margin: 0.9rem 0 0; color: var(--muted); max-width: 42rem; }
+
+    .shots {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem 2rem;
+      margin: 1.7rem 0 0;
+      justify-items: center;
+    }
+    figure { margin: 0; width: min(100%, 280px); }
+    figcaption {
+      margin-top: 0.7rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+      text-align: center;
+    }
+    .phone-crop, .chart-crop {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: #071422;
+    }
+    .phone-crop {
+      width: min(100%, 270px);
+      aspect-ratio: 355 / 670;
+      border-radius: 28px;
+      margin-inline: auto;
+    }
+    .chart-crop {
+      width: min(100%, 680px);
+      aspect-ratio: 590 / 416;
+      border-radius: var(--radius);
+      margin: 0.4rem auto 0;
+    }
+    .phone-crop img, .chart-crop img {
+      position: absolute;
+      max-width: none;
+      height: auto;
+      border: 0;
+    }
+    .phone-crop img {
+      width: calc(100% * 1280 / 355);
+      left: calc(100% * -175 / 355);
+      top: calc(100% * -25 / 670);
+    }
+    .chart-crop img {
+      width: calc(100% * 1280 / 590);
+      left: calc(100% * -85 / 590);
+      top: calc(100% * -232 / 416);
+    }
+    .evidence-shot { margin: 1.6rem auto 0; width: min(100%, 680px); }
+
+    .stats {
+      margin-top: 1.8rem;
+      background: var(--surface);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+    .stats ul {
+      list-style: none;
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 0 1.5rem;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .stats li { padding: 1.45rem 1.15rem 1.45rem 0; border-left: 1px solid var(--line); padding-left: 1.15rem; }
+    .stats li:first-child { border-left: none; padding-left: 0; }
+    .stats b {
+      display: block;
+      font-size: clamp(1.7rem, 3vw, 2.15rem);
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      font-weight: 800;
+    }
+    .stats span { display: block; margin-top: 0.4rem; color: var(--muted); font-size: 0.92rem; line-height: 1.4; }
+
+    .split {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 1.25rem;
+      margin-top: 1.6rem;
+    }
+    .panel { padding: 1.25rem 1.3rem 1.35rem; }
+    .panel h3 { margin: 0 0 0.7rem; font-size: 1.05rem; }
+    .facts li {
+      position: relative;
+      margin: 0.55rem 0;
+      padding-left: 1.05rem;
+      color: var(--muted);
+    }
+    .facts li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.62em;
+      width: 0.38rem;
+      height: 0.38rem;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    .effort {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.8rem;
+      margin-top: 0.9rem;
+    }
+    .effort li { padding: 1rem 1rem 1.1rem; }
+    .effort b {
+      display: block;
+      font-size: 1.35rem;
+      letter-spacing: -0.03em;
+      font-weight: 700;
+    }
+    .effort span { display: block; margin-top: 0.3rem; color: var(--muted); font-size: 0.92rem; }
+
+    .toc {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.7rem;
+      margin-top: 1.5rem;
+    }
+    .toc a {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      min-height: 48px;
+      padding: 0.4rem 0.95rem 0.4rem 0.4rem;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+    .toc a:hover { border-color: var(--accent); color: var(--text); }
+    .toc span {
+      flex: none;
+      width: 2rem;
+      height: 2rem;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      background: var(--accent);
+      color: var(--bg);
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .callout {
+      margin-top: 1.35rem;
+      padding: 1rem 1.15rem;
+      border-left: 3px solid var(--accent);
+      background: var(--accent-soft);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      color: var(--muted);
+    }
+    .callout p { margin: 0; }
+
+    .step {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 0.9rem 1rem;
+      padding: 1.7rem 0;
+      border-top: 1px solid var(--line);
+    }
+    .steps { margin-top: 1.6rem; }
+    .step:last-child { border-bottom: 1px solid var(--line); }
+    .step-index {
+      width: 2.3rem;
+      height: 2.3rem;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .step h3 { margin: 0.15rem 0 0.25rem; font-size: 1.28rem; letter-spacing: -0.02em; }
+    .step-dek { margin: 0 0 0.95rem; color: var(--muted); }
+
+    .prompt {
+      background: var(--code);
+      border: 1px solid rgba(75, 163, 227, 0.28);
+      border-radius: 12px;
+      padding: 0.85rem 0.95rem 1rem;
+    }
+    .prompt-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.65rem;
+    }
+    .prompt-bar p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+    }
+    .copy {
+      appearance: none;
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: transparent;
+      border: 1px solid rgba(75, 163, 227, 0.5);
+      border-radius: 999px;
+      min-height: 44px;
+      padding: 0.35rem 0.95rem;
+      cursor: pointer;
+    }
+    .copy:hover, .copy.is-copied {
+      background: var(--accent);
+      color: var(--bg);
+      border-color: var(--accent);
+    }
+    .copy.is-failed { border-color: #e7c07a; color: #e7c07a; }
+    pre { margin: 0; }
+    code.prompt-text {
+      display: block;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      font-size: 0.84rem;
+      line-height: 1.6;
+      color: #eef3f8;
+    }
+    mark.ph {
+      background: rgba(75, 163, 227, 0.2);
+      color: var(--accent);
+      border-radius: 0.22em;
+      padding: 0.02em 0.22em;
+      font-weight: 600;
+    }
+
+    .takeaways {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-top: 1.4rem;
+    }
+    .takeaways article {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 1.35rem 1.35rem 1.45rem;
+    }
+    .takeaways h3 {
+      margin: 0 0 0.55rem;
+      font-size: 1.28rem;
+      letter-spacing: -0.02em;
+    }
+    .takeaways p { margin: 0; color: var(--muted); }
+
+    footer {
+      margin-top: 4.5rem;
+      border-top: 1px solid var(--line);
+      padding: 1.4rem 0 2.2rem;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    @media (max-width: 860px) {
+      .flow, .split, .shots, .takeaways, .effort { grid-template-columns: 1fr; }
+      .stats ul { grid-template-columns: 1fr 1fr; }
+      .stats li { border-left: none; padding-left: 0; }
+      .stats li:nth-child(odd) { padding-right: 0.8rem; }
+      .stats li:nth-child(n+3) { border-top: 1px solid var(--line); }
+      .toc { grid-template-columns: 1fr; }
+    }
+    .site-header li { flex-shrink: 0; }
+    .site-header nav a { white-space: nowrap; }
+    @media (max-width: 460px) {
+      html { scroll-padding-top: 9rem; }
+      .site-header .wrap { align-items: flex-start; }
+      .site-header nav { width: 100%; }
+      .site-header ul { flex-wrap: wrap; gap: 0.3rem 1rem; width: 100%; }
+      .nav-break { display: block; flex-basis: 100%; height: 0; }
+    }
+    @media (max-width: 560px) {
+      .wrap { padding-left: 1.15rem; padding-right: 1.15rem; }
+      .stats ul { padding-left: 1.15rem; padding-right: 1.15rem; }
+      .pillars { grid-template-columns: 1fr; }
+      h1 { max-width: none; }
+      section { padding-top: 3.25rem; }
+      main section + section { margin-top: 3.25rem; }
+      .hero { padding-top: 2.4rem; }
+      code.prompt-text { font-size: 0.8rem; }
+      .evidence-shot, .evidence-shot .chart-crop { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="#top">Healthcare brief</a>
+      <nav aria-label="On this page">
+        <ul>
+          <li><a href="#demo">Demo</a></li>
+          <li><a href="#how">How it works</a></li>
+          <li><a href="#evidence">Evidence</a></li>
+          <li class="nav-break" aria-hidden="true"></li>
+          <li><a href="#build">Build your own</a></li>
+          <li><a href="#takeaways">Takeaways</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="content">
+    <section class="hero" id="top" aria-labelledby="title">
+      <div class="wrap">
+        <p class="eyebrow"><span class="bar" aria-hidden="true"></span>Build It for Yourself</p>
+        <h1 id="title">Daily healthcare diligence brief</h1>
+        <p class="lead">Playbook-based automation that emails me a daily briefing on a fixed schedule without my laptop and can respond to follow-ups.</p>
+        <p class="byline">Stefan Taferner | GenAI course final project</p>
+      </div>
+    </section>
+
+    <section id="demo" aria-labelledby="demo-title">
+      <div class="wrap">
+        <h2 id="demo-title">Demo video</h2>
+        <p class="dek">The real December 8 brief on my phone, a Reply All typed on camera, and the one-pager PDF that comes back in the same thread, followed by the run-log evidence and takeaways. 1:55, no login needed.</p>
+        <div class="frame">
+          <video controls playsinline preload="metadata" poster="assets/poster.png" width="1920" height="1080" aria-label="Demo video">
+            <source src="assets/demo.mp4" type="video/mp4">
+            <a href="assets/demo.mp4">Open or download the MP4</a>
+          </video>
+        </div>
+        <p class="buttons"><a class="button" href="assets/demo.mp4">Open or download the MP4</a></p>
+      </div>
+    </section>
+
+    <section id="how" aria-labelledby="how-title">
+      <div class="wrap">
+        <h2 id="how-title">How it works</h2>
+        <p class="dek">Two routines run on Grok Bot 1.9.0, an always-on virtual machine. One sends the brief on a fixed schedule. A Reply All comes back as a one-page PDF. The laptop stays closed.</p>
+        <div class="flow">
+          <article>
+            <p class="num">01</p>
+            <h3>Brief arrives on a schedule</h3>
+            <p>Every weekday at 7:00 and every Sunday at 15:00, New York time. The Sunday run covers Friday close to Sunday afternoon. Public sources only, with a URL next to every claim. The email is a single column, with an executive summary and then four pillars.</p>
+          </article>
+          <article>
+            <p class="num">02</p>
+            <h3>Reply All with a topic</h3>
+            <p>From any brief, hit Reply All and name a topic. A message such as "Please create a one-pager on TPG" wakes the one-pager skill. The brief goes out with a bot address on CC, so Reply All reaches the bot.</p>
+          </article>
+          <article>
+            <p class="num">03</p>
+            <h3>One-pager PDF in the same thread</h3>
+            <p>The PDF has an insight, details, value creation levers, suggested next steps, and numbered sources. It has to fit on one page. It comes back on the same thread, and I check the numbers against the cited sources before I forward it.</p>
+          </article>
+        </div>
+
+        <div class="block">
+          <h3>Four pillars</h3>
+          <ul class="pillars">
+            <li class="pillar"><b>1</b><span><strong>PE deals:</strong> pharma, biotech and healthcare, DACH first, then large Europe</span></li>
+            <li class="pillar"><b>2</b><span><strong>DACH pharma:</strong> Bayer first, then BioNTech, others only when material</span></li>
+            <li class="pillar"><b>3</b><span><strong>Global pharma:</strong> major news only, with Lilly as the named anchor</span></li>
+            <li class="pillar"><b>4</b><span><strong>Healthcare regulation:</strong> German GKV, AMNOG and pricing first</span></li>
+          </ul>
+          <p class="note">Public sources include company press rooms, deal press, STAT, Fierce, Endpoints, Reuters Health, the FT, FDA, EMA, G-BA, BGBl, CMS, and court dockets in the public press. Paywalls block some sources in full.</p>
+        </div>
+
+        <div class="shots">
+          <figure>
+            <div class="phone-crop">
+              <img src="assets/still_20.jpg" width="1280" height="720" alt="Phone showing the December 8 healthcare diligence brief, executive summary first" loading="lazy">
+            </div>
+            <figcaption>Weekday brief on a phone</figcaption>
+          </figure>
+          <figure>
+            <div class="phone-crop">
+              <img src="assets/still_70.jpg" width="1280" height="720" alt="Phone showing a one-page PDF with insight, details, levers, and sources" loading="lazy">
+            </div>
+            <figcaption>One-pager PDF in the same thread</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="evidence" aria-labelledby="evidence-title">
+      <div class="wrap">
+        <h2 id="evidence-title">Evidence</h2>
+        <p class="dek">Run log from Nov 10 to Dec 8, 2026. Every logged brief and every one-pager request went out. The one-pagers that were checked were correct. The daily briefs were not scored.</p>
+      </div>
+      <div class="stats">
+        <ul>
+          <li><b>21 of 21</b><span>briefs sent, all between 8 minutes early and 3 minutes late</span></li>
+          <li><b>96</b><span>cards across the 20 briefs with a count, 2 to 7 per brief</span></li>
+          <li><b>11</b><span>one-pager requests sent, median 3 minutes</span></li>
+          <li><b>6 of 6</b><span>one-pagers checked by hand, all correct</span></li>
+        </ul>
+      </div>
+      <div class="wrap">
+        <div class="split">
+          <div class="panel">
+            <h3>Also in the log</h3>
+            <ul class="facts">
+              <li>7 of 11 one-pager requests needed no manual re-run</li>
+              <li>An AI judge passed all 5 one-pagers that existed on Nov 18, with one minor date slip</li>
+              <li>Daily briefs were not scored by the judge or by hand</li>
+              <li>20 of 21 brief rows note a blocked or paywalled source</li>
+              <li>4 of 6 logged breaks are fixed, and 2 are still open</li>
+              <li>Nov 10 is backfilled from routine history, and the first logged run is Nov 16</li>
+            </ul>
+          </div>
+          <div class="panel">
+            <h3>Still open</h3>
+            <p>From Nov 22 to 24, three one-pager runs sent nothing and were re-run by hand. The cause was a deferred response error twice and an expired approval card once. On Nov 26, a copy to the bot inbox was delayed by hours because Columbia's mail server timed out on the bot mail host. Neither break is fixed yet.</p>
+          </div>
+        </div>
+
+        <figure class="evidence-shot">
+          <div class="chart-crop">
+            <img src="assets/still_88.jpg" width="1280" height="720" alt="Chart of send time against schedule for 21 logged briefs from November 10 to December 8, 2026" loading="lazy">
+          </div>
+          <figcaption>Send time against schedule, 21 logged briefs. Weekday briefs are due at 7:00 and the Sunday brief at 15:00, New York time.</figcaption>
+        </figure>
+
+        <div class="block">
+          <h3>Cost and effort</h3>
+          <ul class="effort">
+            <li><b>2.5 to 3 hours</b><span>to build, own estimate, not tracked</span></li>
+            <li><b>About 4%</b><span>of assistant usage, Nov 5 to Dec 5, 2026, no extra cost beyond the plan</span></li>
+            <li><b>2 to 3 minutes</b><span>to read one brief on a phone, own estimate</span></li>
+          </ul>
+          <p class="note">Most of the build time went to back and forth: dropping the firm database connections so the brief also works outside the firm, and tuning the email for a phone versus a laptop. The value is news I would otherwise miss. Time saved was not measured.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="build" aria-labelledby="build-title">
+      <div class="wrap">
+        <h2 id="build-title">Build your own</h2>
+        <p class="dek">Ten steps take you from an idea to an unattended brief. Paste each prompt into Claude, ChatGPT or Grok Bot, and replace every blue placeholder with your own details.</p>
+        <ul class="toc">
+          <li><a href="#step-1"><span>1</span>Reader and pillars</a></li>
+          <li><a href="#step-2"><span>2</span>Source list</a></li>
+          <li><a href="#step-3"><span>3</span>Playbook setup</a></li>
+          <li><a href="#step-4"><span>4</span>Email template</a></li>
+          <li><a href="#step-5"><span>5</span>Initial testing</a></li>
+          <li><a href="#step-6"><span>6</span>Creating schedule</a></li>
+          <li><a href="#step-7"><span>7</span>Reply-All one-pager</a></li>
+          <li><a href="#step-8"><span>8</span>Run log and send check</a></li>
+          <li><a href="#step-9"><span>9</span>Laptop-closed test</a></li>
+          <li><a href="#step-10"><span>10</span>Tailoring loop</a></li>
+        </ul>
+        <aside class="callout">
+          <p><strong>Public sources only.</strong> I first connected firm databases, then removed them to rule out compliance risk. The bot sends only to you.</p>
+        </aside>
+
+        <div class="steps">
+          <article class="step" id="step-1">
+            <div class="step-index" aria-hidden="true">1</div>
+            <div>
+              <h3>Reader and pillars</h3>
+              <p class="step-dek">Name the reader, four pillars and the anchors each one always covers</p>
+              <div class="prompt">
+                <div class="prompt-bar">
+                  <p>Prompt</p>
+                  <button type="button" class="copy" data-copy aria-label="Copy the Reader and pillars prompt">Copy</button>
+                </div>
+                <pre><code class="prompt-text">I want a daily email brief on [YOUR TOPIC] for me as [YOUR ROLE]. Interview me with at most 8 questions, then propose four pillars, each with 1 to 3 named anchors it always covers (companies, regulators or people) and one line on what I want to learn from it. Flag anything too broad for a 3-minute read</code></pre>
+              </div>
+            </div>
+          </article>
+
+          <article class="step" id="step-2">
+            <div class="step-index" aria-hidden="true">2</div>
+            <div>
+              <h3>Source list</h3>
+              <p class="step-dek">List public sources per pillar and note which ones are paywalled</p>
+              <div class="prompt">
+                <div class="prompt-bar">
+                  <p>Prompt</p>
+                  <button type="button" class="copy" data-copy aria-label="Copy the Source list prompt">Copy</button>
+                </div>
+                <pre><code class="prompt-text">For each pillar in [PILLARS], list 5 to 8 public sources to check daily: company press rooms, regulators, trade press and deal news. Give the URL, what it is good for and whether it is paywalled. Public sources only, and mark which ones you can actually read in full</code></pre>
+              </div>
+            </div>
+          </article>
+
+          <article class="step" id="step-3">
+            <div class="step-index" aria-hidden="true">3</div>
+            <div>
+              <h3>Playbook setup</h3>
+              <p class="step-dek">Write cadence, scope, sources, format and banned words into one file</p>
+              <div class="prompt">
+                <div class="prompt-bar">
+                  <p>Prompt</p>
+                  <button type="button" class="copy" data-copy aria-label="Copy the Playbook setup prompt">Copy</button>
+                </div>
+                <pre><code class="prompt-text">Write one [PLAYBOOK.md] that every later prompt reads. Include the cadence ([DELIVERY TIME] on weekdays, [SUNDAY TIME] on Sundays, [YOUR TIME ZONE]), the four pillars and anchors, the source list, public sources only with a URL next to every claim, never invent numbers, the email structure, the one-pager format, banned words such as [BANNED WORDS] and the rule to send only to [YOUR EMAIL]. Keep it under two pages</code></pre>
+              </div>
+            </div>
+          </article>
+
+          <article class="step" id="step-4">
+            <div class="step-index" aria-hidden="true">4</div>
+            <div>
+              <h3>Email template</h3>
+              <p class="step-dek">Build a one-column phone layout with a Reply All line in the footer</p>
+              <div class="prompt">
+                <div class="prompt-bar">
+                  <p>Prompt</p>
+                  <button type="button" class="copy" data-copy aria-label="Copy the Email template prompt">Copy</button>
+                </div>
+                <pre><code class="prompt-text">Build an HTML email template for the brief that reads well on a phone: single column, inline styles only, at most 600 px wide. Order: title and date, a short executive summary with selective bold, then one card per item with a headline, an italic Insight on what it means for me, Details and source links. Footer: Awareness only, Gaps for what you could not read and the line: Reply All with "one-pager on" and a topic to get a PDF back. Save it as [EMAIL TEMPLATE] and show me a sample at 390 px</code></pre>
+              </div>
+            </div>
+          </article>
+
+          <article class="step" id="step-5">
+            <div class="step-index" aria-hidden="true">5</div>
+            <div>
+              <h3>Initial testing</h3>
+              <p class="step-dek">Run the brief by hand and fix it until it feels tailored, not generic</p>
+              <div class="prompt">
+                <div class="prompt-bar">
+                  <p>Prompt</p>
+                  <button type="button" class="copy" data-copy aria-label="Copy the Initial testing prompt">Copy</button>
+                </div>
+                <pre><code class="prompt-text">Job: Run the [YOUR TOPIC] morning brief once now. Read and follow [PLAYBOOK.md] first
+Pillars, in order: [PILLAR 1], [PILLAR 2], [PILLAR 3], [PILLAR 4]
+Sources: Public sources only, such as [SOURCES TO WATCH]. Never invent numbers. Cite a public URL next to every claim
+Window: The last 24 hours, [YOUR TIME ZONE]. On Monday, if the Sunday brief ran, start at Sunday [SUNDAY TIME]
+Layout: Render with [EMAIL TEMPLATE]. One line when a pillar has nothing material. On a quiet day, still send a short brief
+Send: To [YOUR EMAIL] only, CC [BOT INBOX] so a Reply All reaches the bot. If mail fails, save the HTML and tell me
+Log: Append one row to [run_log.csv]: date, scheduled time, sent time, number of items, notes
+Then: Ask me what felt generic, what I skipped and what was missing, and update [PLAYBOOK.md] before the next run</code></pre>
+              </div>
+            </div>
+          </article>
+
+          <article class="step" id="step-6">
+            <div class="step-index" aria-hidden="true">6</div>
+            <div>
+              <h3>Creating schedule</h3>
+              <p class="step-dek">Schedule weekday and Sunday runs on an always-on virtual machine</p>
+              <div class="prompt">
+                <div class="prompt-bar">
+                  <p>Prompt</p>
+                  <button type="button" class="copy" data-copy aria-label="Copy the Creating schedule prompt">Copy</button>
+                </div>
+                <pre><code class="prompt-text">Schedule: Create two scheduled routines on an always-on machine, not my laptop, that run the step 5 brief prompt: weekdays at [DELIVERY TIME] and Sundays at [SUNDAY TIME], [YOUR TIME ZONE]. The Sunday run covers Friday close to Sunday afternoon
+Standing permission: Send each brief directly to [YOUR EMAIL] only, CC [BOT INBOX], without a draft and without asking me again. Never send to anyone else
+Check: Before the first unattended run, show me both schedules and the send rule and wait for my yes</code></pre>
+              </div>
+            </div>
+          </article>
+
+          <article class="step" id="step-7">
+            <div class="step-index" aria-hidden="true">7</div>
+            <div>
+              <h3>Reply-All one-pager</h3>
+              <p class="step-dek">A reply naming a topic returns a one-page PDF in the same thread</p>
+              <div class="prompt">
+                <div class="prompt-bar">
+                  <p>Prompt</p>
+                  <button type="button" class="copy" data-copy aria-label="Copy the Reply-All one-pager prompt">Copy</button>
+                </div>
+                <pre><code class="prompt-text">Trigger: An email from [YOUR EMAIL] arrives at [BOT INBOX]. Read the thread and find the topic the reply names. If it is unclear, reply once asking which item, then stop
+Write: A one-page note on that item for [YOUR READER]. Public sources only, never invent numbers, cite every claim with a numbered superscript
+Structure: Title, Insight in italics, Details, Value creation levers, Suggested next steps, Sources. Add a key-facts strip only if every cell is sourced
+Format: Render to PDF with [ONE-PAGER TEMPLATE]. One page always. If it overflows, tighten the text, never shrink the type
+Send: Reply in the same thread to [YOUR EMAIL] only: a short plain body, no quoted brief, the PDF as the only attachment. This reply is pre-approved, so do not wait for an approval step
+Log: Append one row to [run_log.csv] with the topic and the minutes from request to reply</code></pre>
+              </div>
+            </div>
+          </article>
+
+          <article class="step" id="step-8">
+            <div class="step-index" aria-hidden="true">8</div>
+            <div>
+              <h3>Run log and send check</h3>
+              <p class="step-dek">Log one row per run, read each send back and alert on failures</p>
+              <div class="prompt">
+                <div class="prompt-bar">
+                  <p>Prompt</p>
+                  <button type="button" class="copy" data-copy aria-label="Copy the Run log and send check prompt">Copy</button>
+                </div>
+                <pre><code class="prompt-text">Run log: Create [run_log.csv] with the columns date, run_type, scheduled, completed, sent, items, topic, turnaround_min, notes. Every routine appends exactly one row per run, including failed runs
+Send check: After each send, read the sent email back. A one-pager reply must hold exactly one PDF and no line over 998 characters, otherwise fix it and resend
+Failures: If a step fails or produces no output, log the error, email [YOUR EMAIL] a one-line alert and retry once after [RETRY MINUTES] minutes</code></pre>
+              </div>
+            </div>
+          </article>
+
+          <article class="step" id="step-9">
+            <div class="step-index" aria-hidden="true">9</div>
+            <div>
+              <h3>Laptop-closed test</h3>
+              <p class="step-dek">Keep your laptop closed for a few days and check every run arrived</p>
+              <div class="prompt">
+                <div class="prompt-bar">
+                  <p>Prompt</p>
+                  <button type="button" class="copy" data-copy aria-label="Copy the Laptop-closed test prompt">Copy</button>
+                </div>
+                <pre><code class="prompt-text">For the next [TEST DAYS] days my laptop stays closed. Each evening, read [run_log.csv] and tell me for each scheduled run whether it was sent on time (within [LATE MINUTES] minutes), late or missing, and for each one-pager request the minutes to reply. Flag any run that needed a manual re-run</code></pre>
+              </div>
+            </div>
+          </article>
+
+          <article class="step" id="step-10">
+            <div class="step-index" aria-hidden="true">10</div>
+            <div>
+              <h3>Tailoring loop</h3>
+              <p class="step-dek">Log each complaint, update the playbook, check numbers before forwarding</p>
+              <div class="prompt">
+                <div class="prompt-bar">
+                  <p>Prompt</p>
+                  <button type="button" class="copy" data-copy aria-label="Copy the Tailoring loop prompt">Copy</button>
+                </div>
+                <pre><code class="prompt-text">Every [REVIEW DAY], review the last week of briefs with me. Ask what felt generic, what I skipped and what was missing. Log each complaint in [COMPLAINTS LOG] with the date, root cause and change, then update [PLAYBOOK.md]. Never change the send rule or add recipients. Remind me to check numbers against the cited sources before I forward anything</code></pre>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="takeaways" aria-labelledby="takeaways-title">
+      <div class="wrap">
+        <h2 id="takeaways-title">Takeaways</h2>
+        <div class="takeaways">
+          <article>
+            <h3>Keep tailoring it</h3>
+            <p>At first I did not refine it enough and lost interest. Fixed pillars and a complaints log kept it useful for four weeks.</p>
+          </article>
+          <article>
+            <h3>Run it on a virtual machine</h3>
+            <p>Since the move to an always-on virtual machine (Grok Bot), 21 of 21 logged briefs arrived without my laptop.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">Stefan Taferner</div>
+  </footer>
+
+  <script>
+    (function () {
+      var re = /\[[^\[\]\n]+\]/g;
+
+      function highlight(code) {
+        var text = code.textContent;
+        var frag = document.createDocumentFragment();
+        var last = 0;
+        var match;
+        re.lastIndex = 0;
+        while ((match = re.exec(text))) {
+          if (match.index > last) frag.appendChild(document.createTextNode(text.slice(last, match.index)));
+          var mark = document.createElement("mark");
+          mark.className = "ph";
+          mark.textContent = match[0];
+          frag.appendChild(mark);
+          last = match.index + match[0].length;
+        }
+        if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+        code.textContent = "";
+        code.appendChild(frag);
+      }
+
+      function fallbackCopy(text, code) {
+        var area = document.createElement("textarea");
+        area.value = text;
+        area.setAttribute("readonly", "");
+        area.style.position = "fixed";
+        area.style.top = "0";
+        area.style.left = "0";
+        area.style.width = "1px";
+        area.style.height = "1px";
+        area.style.opacity = "0";
+        document.body.appendChild(area);
+        area.focus();
+        area.select();
+        area.setSelectionRange(0, area.value.length);
+        var ok = false;
+        try {
+          ok = document.execCommand("copy");
+        } catch (err) {
+          ok = false;
+        }
+        document.body.removeChild(area);
+        if (!ok && code) {
+          var range = document.createRange();
+          range.selectNodeContents(code);
+          var sel = window.getSelection();
+          sel.removeAllRanges();
+          sel.addRange(range);
+        }
+        return ok;
+      }
+
+      function copyText(text, code) {
+        if (navigator.clipboard && window.isSecureContext) {
+          return navigator.clipboard.writeText(text).then(function () {
+            return true;
+          }, function () {
+            return fallbackCopy(text, code);
+          });
+        }
+        return Promise.resolve(fallbackCopy(text, code));
+      }
+
+      document.querySelectorAll("code.prompt-text").forEach(highlight);
+
+      document.querySelectorAll("[data-copy]").forEach(function (button) {
+        var code = button.closest(".prompt").querySelector("code.prompt-text");
+        var label = button.textContent;
+        button.addEventListener("click", function () {
+          var text = code.textContent.replace(/\s+$/, "");
+          copyText(text, code).then(function (ok) {
+            button.textContent = ok ? "Copied" : "Copy failed";
+            button.classList.toggle("is-copied", ok);
+            button.classList.toggle("is-failed", !ok);
+            window.clearTimeout(button._timer);
+            button._timer = window.setTimeout(function () {
+              button.textContent = label;
+              button.classList.remove("is-copied", "is-failed");
+            }, 1600);
+          });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
